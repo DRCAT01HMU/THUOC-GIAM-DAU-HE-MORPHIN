@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám phá Dược lý Opioid (Phiên bản Tĩnh)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Study -->
+    <!-- Application Structure Plan: The SPA is structured thematically to facilitate learning, moving from general concepts to specifics. 1. Header/Nav for non-linear access. 2. Introduction with the WHO ladder for context. 3. Core Pharmacology section with interactive diagrams for mechanisms and effects. 4. An interactive Opioid Comparison tool (chart + dynamic cards) for direct analysis, a key learning goal. 5. A tabbed Clinical/Toxicology section for practical application. 6. An interactive Quiz for self-assessment. This structure transforms the dense text into an engaging, user-driven learning path, prioritizing understanding over simple presentation. -->
+    <!-- Visualization & Content Choices: Report Info: Opioid potency -> Goal: Compare -> Viz: Bar Chart (Chart.js) -> Interaction: Visual comparison of bars -> Justification: Immediately conveys the vast differences in potency (e.g., Fentanyl vs. Morphine). Report Info: Properties of different opioids -> Goal: Compare/Inform -> Viz: Dynamic Info Cards (HTML/CSS) -> Interaction: Click buttons to update card content -> Justification: Allows focused, side-by-side comparison without clutter. Report Info: Acute poisoning triad -> Goal: Inform -> Viz: Icon-based graphic (HTML/CSS) -> Interaction: Static visual -> Justification: Quickly memorable representation of key clinical signs. Report Info: Test questions -> Goal: Assess knowledge -> Viz: Interactive Quiz (HTML/JS) -> Interaction: Select answer, get immediate feedback -> Justification: Active recall enhances learning retention. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; background-color: #f8fafc; }
+        .nav-button { transition: all 0.3s ease; }
+        .nav-button.active { background-color: #3b82f6; color: white; }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeInUp 0.5s ease-in-out; }
+        .quiz-option { transition: background-color 0.2s; }
+        .quiz-option:hover { background-color: #f0f9ff; }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .simplified-explanation {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, margin-top 0.5s ease-out;
+        }
+        .simplified-explanation.show {
+            max-height: 500px; /* Adjust as needed */
+            margin-top: 1rem;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-3">
+            <div class="flex flex-wrap items-center justify-center gap-2 md:gap-4">
+                <button data-target="intro" class="nav-button active text-sm md:text-base font-medium px-3 py-2 rounded-lg">Giới thiệu</button>
+                <button data-target="pharmacology" class="nav-button text-sm md:text-base font-medium px-3 py-2 rounded-lg">Dược lý Morphin</button>
+                <button data-target="comparison" class="nav-button text-sm md:text-base font-medium px-3 py-2 rounded-lg">So sánh Opioid</button>
+                <button data-target="clinical" class="nav-button text-sm md:text-base font-medium px-3 py-2 rounded-lg">Lâm sàng & Độc tính</button>
+                <button data-target="quiz" class="nav-button text-sm md:text-base font-medium px-3 py-2 rounded-lg">Trắc nghiệm</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        
+        <section id="intro" class="content-section active">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold text-blue-600 mb-4">Khám phá Dược lý Opioid</h1>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">Một công cụ tương tác giúp bạn tìm hiểu sâu hơn về thuốc giảm đau loại Morphin, từ cơ chế phân tử đến ứng dụng lâm sàng và xử trí ngộ độc.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 card">
+                <h2 class="text-2xl font-bold text-center mb-6">Thang giảm đau 3 bậc của WHO</h2>
+                <p class="text-center text-stone-600 mb-8">Tổ chức Y tế Thế giới (WHO) đã đề xuất một phương pháp tiếp cận từng bước để quản lý cơn đau, đặc biệt là đau do ung thư. Nguyên tắc là bắt đầu từ bậc thấp nhất và tăng dần nếu cơn đau không được kiểm soát.</p>
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="border-2 border-green-500 rounded-xl p-6 bg-green-50 transition-transform duration-300 hover:scale-105">
+                        <div class="text-3xl font-bold text-green-600 mb-2">Bậc 1</div>
+                        <h3 class="text-lg font-semibold mb-2">Đau nhẹ</h3>
+                        <p class="text-stone-700">Sử dụng các thuốc không phải opioid.</p>
+                        <p class="font-medium mt-4 text-green-800">Paracetamol, NSAID</p>
+                    </div>
+                    <div class="border-2 border-yellow-500 rounded-xl p-6 bg-yellow-50 transition-transform duration-300 hover:scale-105">
+                        <div class="text-3xl font-bold text-yellow-600 mb-2">Bậc 2</div>
+                        <h3 class="text-lg font-semibold mb-2">Đau vừa</h3>
+                        <p class="text-stone-700">Phối hợp Opioid yếu với thuốc bậc 1.</p>
+                        <p class="font-medium mt-4 text-yellow-800">Codein, Tramadol</p>
+                    </div>
+                    <div class="border-2 border-red-500 rounded-xl p-6 bg-red-50 transition-transform duration-300 hover:scale-105">
+                        <div class="text-3xl font-bold text-red-600 mb-2">Bậc 3</div>
+                        <h3 class="text-lg font-semibold mb-2">Đau nặng</h3>
+                        <p class="text-stone-700">Sử dụng Opioid mạnh, có thể phối hợp với thuốc bậc 1.</p>
+                        <p class="font-medium mt-4 text-red-800">Morphin, Fentanyl</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pharmacology" class="content-section">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-blue-600 mb-4">Dược lý Morphin</h1>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">Tìm hiểu các tác động của morphin lên cơ thể, từ các receptor nó gắn vào cho đến các biểu hiện lâm sàng.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Cơ chế Tác dụng & Receptor</h2>
+                    <p class="mb-6 text-stone-600">Morphin và các opioid phát huy tác dụng bằng cách gắn vào các receptor đặc hiệu trong hệ thần kinh trung ương và ngoại biên. Các receptor chính bao gồm:</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start"><span class="text-2xl font-bold text-blue-500 mr-4">μ</span><div><h3 class="font-semibold">Receptor Mu (μ)</h3><p class="text-sm text-stone-600">Chịu trách nhiệm chính cho tác dụng giảm đau trên tủy, sảng khoái, ức chế hô hấp, co đồng tử và gây nghiện.</p></div></li>
+                        <li class="flex items-start"><span class="text-2xl font-bold text-green-500 mr-4">κ</span><div><h3 class="font-semibold">Receptor Kappa (κ)</h3><p class="text-sm text-stone-600">Góp phần giảm đau ở tủy sống, an thần, co đồng tử nhưng có thể gây tác dụng khó chịu, ảo giác.</p></div></li>
+                        <li class="flex items-start"><span class="text-2xl font-bold text-yellow-500 mr-4">δ</span><div><h3 class="font-semibold">Receptor Delta (δ)</h3><p class="text-sm text-stone-600">Cũng tham gia vào tác dụng giảm đau và có thể điều chỉnh tác dụng của receptor μ.</p></div></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h2 class="text-2xl font-bold mb-4">Tác dụng Dược lý Chính</h2>
+                    <ul class="space-y-4">
+                        <li><strong class="text-blue-600">Trên TKTW:</strong> Giảm đau mạnh, chọn lọc. Gây ngủ, sảng khoái. Ức chế trung tâm hô hấp và trung tâm ho. Gây co đồng tử.</li>
+                        <li><strong class="text-blue-600">Trên hệ tiêu hóa:</strong> Gây buồn nôn và nôn (liều đầu), giảm nhu động ruột, giảm tiết dịch, gây táo bón nặng.</li>
+                        <li><strong class="text-blue-600">Trên cơ trơn:</strong> Gây co thắt cơ vòng (cơ Oddi, cơ vòng bàng quang), gây bí đái, làm tăng áp lực đường mật. Gây co thắt phế quản.</li>
+                        <li><strong class="text-blue-600">Trên hệ tim mạch:</strong> Liều điều trị ít ảnh hưởng. Liều cao gây hạ huyết áp tư thế đứng.</li>
+                        <li><strong class="text-blue-600">Trên da:</strong> Gây giãn mạch da (đỏ mặt, cổ) và ngứa do giải phóng histamin.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparison" class="content-section">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-blue-600 mb-4">So sánh các Opioid</h1>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">Khám phá sự khác biệt về hiệu lực, cơ chế và đặc điểm chính của các opioid thường gặp trên lâm sàng.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8 card">
+                <h2 class="text-2xl font-bold text-center mb-2">So sánh Hiệu lực Giảm đau (so với Morphin)</h2>
+                <p class="text-center text-stone-600 mb-6">Biểu đồ thể hiện hiệu lực giảm đau tương đối của các opioid, lấy morphin làm mốc (hiệu lực = 1). Lưu ý thang đo là logarit để biểu diễn sự chênh lệch rất lớn.</p>
+                <div class="chart-container"><canvas id="potencyChart"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 card">
+                <h2 class="text-2xl font-bold text-center mb-6">Thông tin chi tiết các thuốc</h2>
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                    <button class="comp-button bg-blue-500 text-white px-4 py-2 rounded-lg" data-opioid="morphin">Morphin</button>
+                    <button class="comp-button bg-slate-200 text-slate-700 px-4 py-2 rounded-lg" data-opioid="pethidin">Pethidin</button>
+                    <button class="comp-button bg-slate-200 text-slate-700 px-4 py-2 rounded-lg" data-opioid="fentanyl">Fentanyl</button>
+                    <button class="comp-button bg-slate-200 text-slate-700 px-4 py-2 rounded-lg" data-opioid="methadon">Methadon</button>
+                    <button class="comp-button bg-slate-200 text-slate-700 px-4 py-2 rounded-lg" data-opioid="pentazocin">Pentazocin</button>
+                </div>
+                <div id="comparison-card-container"></div>
+            </div>
+        </section>
+
+        <section id="clinical" class="content-section">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-blue-600 mb-4">Lâm sàng & Độc tính</h1>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">Tìm hiểu về cách sử dụng, các nguy cơ và cách xử trí các vấn đề liên quan đến opioid trong thực hành.</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg card">
+                <div class="border-b border-stone-200">
+                    <div class="flex flex-wrap justify-center -mb-px">
+                        <button class="clinical-tab active-tab border-b-2 border-blue-500 text-blue-600 px-4 py-3 font-semibold" data-target="indications">Chỉ định & Chống chỉ định</button>
+                        <button class="clinical-tab border-b-2 border-transparent text-stone-500 hover:text-blue-600 hover:border-blue-300 px-4 py-3 font-semibold" data-target="acute">Ngộ độc cấp</button>
+                        <button class="clinical-tab border-b-2 border-transparent text-stone-500 hover:text-blue-600 hover:border-blue-300 px-4 py-3 font-semibold" data-target="chronic">Nghiện & Cai nghiện</button>
+                    </div>
+                </div>
+                <div class="p-6 md:p-8">
+                    <div id="indications" class="clinical-content active-content">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div><h3 class="text-xl font-bold text-green-600 mb-4">Chỉ định chính</h3><ul class="space-y-3 list-disc list-inside"><li>Đau nặng, dữ dội không đáp ứng với các thuốc khác (đau do ung thư, sau phẫu thuật, chấn thương).</li><li>Phối hợp trong gây mê (tiền mê, trong và sau mổ).</li><li>Phù phổi cấp thể nặng (làm giảm lo âu, giảm công cho tim).</li><li>Ho khan kéo dài, không đáp ứng với thuốc khác (dùng codein, liều thấp).</li></ul></div>
+                            <div><h3 class="text-xl font-bold text-red-600 mb-4">Chống chỉ định tuyệt đối</h3><ul class="space-y-3 list-disc list-inside"><li>Suy hô hấp, hen phế quản.</li><li>Chấn thương sọ não, tăng áp lực nội sọ.</li><li>Trẻ em dưới 30 tháng tuổi.</li><li>Suy gan nặng.</li><li>Đang dùng thuốc ức chế MAO.</li></ul></div>
+                        </div>
+                    </div>
+                    <div id="acute" class="clinical-content" style="display:none;">
+                        <h3 class="text-xl font-bold text-center mb-6">Ngộ độc cấp Opioid</h3>
+                        <p class="text-center text-stone-600 mb-8">Ngộ độc cấp là một cấp cứu y khoa, nguyên nhân tử vong chính là do ngừng thở. Chẩn đoán dựa vào tam chứng kinh điển:</p>
+                        <div class="grid md:grid-cols-3 gap-6 text-center mb-8">
+                            <div class="bg-red-50 p-4 rounded-lg"><span class="text-4xl">😴</span><p class="font-semibold mt-2">Hôn mê</p></div>
+                            <div class="bg-red-50 p-4 rounded-lg"><span class="text-4xl">🎯</span><p class="font-semibold mt-2">Đồng tử co nhỏ như đầu đinh</p></div>
+                            <div class="bg-red-50 p-4 rounded-lg"><span class="text-4xl">📉</span><p class="font-semibold mt-2">Suy hô hấp</p></div>
+                        </div>
+                        <h4 class="text-lg font-bold mb-2">Xử trí</h4><p class="mb-4">Ưu tiên hàng đầu là đảm bảo thông khí (hô hấp nhân tạo, thở oxy). Thuốc giải độc đặc hiệu là <strong class="text-blue-600">Naloxon</strong>, một chất đối kháng cạnh tranh tại receptor opioid.</p><div class="bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 p-4 rounded-r-lg"><p><strong class="font-bold">Lưu ý quan trọng:</strong> Naloxon có thời gian tác dụng ngắn hơn hầu hết các opioid. Bệnh nhân có thể bị suy hô hấp trở lại sau khi hết tác dụng của naloxon. Cần theo dõi sát trong nhiều giờ.</p></div>
+                    </div>
+                    <div id="chronic" class="clinical-content" style="display:none;">
+                        <h3 class="text-xl font-bold text-center mb-6">Nghiện và Hội chứng cai</h3>
+                        <p class="text-center text-stone-600 mb-8">Sử dụng lặp lại opioid gây ra hiện tượng quen thuốc (cần liều cao hơn) và lệ thuộc thuốc (cả thể chất và tâm lý). Ngừng thuốc đột ngột sẽ gây ra hội chứng cai.</p>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div><h4 class="text-lg font-bold mb-2">Tác dụng của Morphin</h4><ul class="space-y-2 list-disc list-inside"><li>Giảm đau, sảng khoái, an thần</li><li>Co đồng tử</li><li>Táo bón</li><li>Ức chế hô hấp</li></ul></div>
+                            <div class="bg-orange-50 p-4 rounded-lg"><h4 class="text-lg font-bold mb-2 text-orange-700">Hội chứng cai (hình ảnh phản chiếu)</h4><ul class="space-y-2 list-disc list-inside text-orange-800"><li>Vật vã, lo âu, đau cơ</li><li>Giãn đồng tử</li><li>Tiêu chảy, nôn</li><li>Tăng nhịp thở, ngáp</li></ul></div>
+                        </div>
+                        <h4 class="text-lg font-bold mt-8 mb-2">Điều trị cai nghiện</h4><p>Sử dụng các liệu pháp thay thế bằng các opioid tác dụng kéo dài như <strong class="text-blue-600">Methadon</strong>. Methadon giúp ngăn chặn hội chứng cai, giảm cảm giác thèm thuốc và cho phép người nghiện ổn định cuộc sống.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz" class="content-section">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-blue-600 mb-4">Trắc nghiệm & Luyện tập</h1>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">Kiểm tra lại kiến thức của bạn với các câu hỏi tĩnh và một tình huống lâm sàng mẫu.</p>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 max-w-4xl mx-auto mb-8 card">
+                 <h2 class="text-2xl font-bold text-center mb-6">Tình huống Lâm sàng Mẫu</h2>
+                 <div id="gemini-quiz-container">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                        <h4 class="font-bold mb-2">Tình huống lâm sàng:</h4>
+                        <p class="text-stone-700 whitespace-pre-wrap">Bệnh nhân nam, 68 tuổi, tiền sử ung thư đại tràng, được điều trị đau tại nhà bằng miếng dán Fentanyl 50 mcg/giờ. Người nhà gọi cấp cứu vì thấy bệnh nhân lơ mơ, nói lẫn, gọi hỏi đáp ứng rất chậm. Khám tại phòng cấp cứu: nhịp thở 8 lần/phút, nông; da lạnh, ẩm.</p>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-4">Hướng xử trí ban đầu phù hợp nhất cho bệnh nhân này là gì?</h3>
+                    <div class="space-y-3">
+                        <label class="block border border-stone-300 rounded-lg p-4 cursor-pointer quiz-option gemini-option"><input type="radio" name="gemini-quiz" value="0" class="mr-3"><span>Tăng liều miếng dán Fentanyl vì bệnh nhân có vẻ đau.</span></label>
+                        <label class="block border border-stone-300 rounded-lg p-4 cursor-pointer quiz-option gemini-option"><input type="radio" name="gemini-quiz" value="1" class="mr-3"><span>Tháo bỏ miếng dán Fentanyl và theo dõi thêm.</span></label>
+                        <label class="block border border-stone-300 rounded-lg p-4 cursor-pointer quiz-option gemini-option"><input type="radio" name="gemini-quiz" value="2" class="mr-3"><span>Tháo bỏ miếng dán Fentanyl, hỗ trợ hô hấp và tiêm Naloxon.</span></label>
+                        <label class="block border border-stone-300 rounded-lg p-4 cursor-pointer quiz-option gemini-option"><input type="radio" name="gemini-quiz" value="3" class="mr-3"><span>Cho bệnh nhân uống thêm paracetamol.</span></label>
+                    </div>
+                    <div id="gemini-feedback" class="mt-4"></div>
+                 </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 max-w-4xl mx-auto card">
+                <h2 class="text-2xl font-bold text-center mb-6">Câu hỏi Ôn tập Cơ bản</h2>
+                <div id="quiz-container"></div>
+                <div class="flex justify-between items-center mt-6">
+                    <div id="quiz-progress" class="text-sm font-medium text-stone-500"></div>
+                    <button id="next-question-btn" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:bg-stone-300">Câu tiếp theo</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 text-stone-500 text-sm">
+        <p class="font-semibold text-blue-800">Dữ liệu được biên soạn bởi TEAMDRCAT dựa trên kiến thức chuẩn Y Hà Nội</p>
+        <p class="mt-2">&copy; 2025 - Công cụ học tập tương tác.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    contentSections.forEach(section => {
+                        section.style.display = 'none';
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.style.display = 'block';
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            const clinicalTabs = document.querySelectorAll('.clinical-tab');
+            const clinicalContents = document.querySelectorAll('.clinical-content');
+
+            clinicalTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.dataset.target;
+                    
+                    clinicalTabs.forEach(t => {
+                        t.classList.remove('active-tab', 'border-blue-500', 'text-blue-600');
+                        t.classList.add('border-transparent', 'text-stone-500');
+                    });
+                    tab.classList.add('active-tab', 'border-blue-500', 'text-blue-600');
+                    tab.classList.remove('border-transparent', 'text-stone-500');
+
+                    clinicalContents.forEach(content => {
+                        content.style.display = 'none';
+                        content.classList.remove('active-content');
+                        if (content.id === targetId) {
+                            content.style.display = 'block';
+                            content.classList.add('active-content');
+                        }
+                    });
+                });
+            });
+
+            const comparisonData = {
+                morphin: {
+                    title: 'Morphin', color: 'border-blue-500', bgColor: 'bg-blue-50/50',
+                    text: `<strong>Cơ chế:</strong> Chủ vận mạnh trên receptor μ, và ở mức độ thấp hơn trên κ, δ.<br><strong>Đặc điểm:</strong> Là opioid "tiêu chuẩn vàng" để so sánh. Giảm đau mạnh, gây sảng khoái, ức chế hô hấp, táo bón. Sinh khả dụng đường uống thấp (~25%) do chuyển hóa lần đầu qua gan.<br><strong>Lưu ý:</strong> Chống chỉ định ở bệnh nhân chấn thương sọ não, hen phế quản. Thận trọng ở người suy thận do tích lũy chất chuyển hóa M6G có hoạt tính.`,
+                    simplified: `Hãy tưởng tượng Morphin là 'sếp lớn' trong thế giới thuốc giảm đau. Nó rất mạnh, dập tắt các cơn đau dữ dội nhưng cũng có nhiều 'tính xấu' như gây nghiện, làm bạn buồn ngủ và gây táo bón. Vì nó mạnh nên chỉ được dùng cho những trường hợp thật sự cần thiết.`
+                },
+                pethidin: {
+                    title: 'Pethidin (Meperidin)', color: 'border-purple-500', bgColor: 'bg-purple-50/50',
+                    text: `<strong>Cơ chế:</strong> Chủ vận trên receptor μ.<br><strong>Đặc điểm:</strong> Hiệu lực yếu hơn morphin 7-10 lần, tác dụng ngắn hơn. Ít gây táo bón và co thắt cơ Oddi hơn morphin. Có tác dụng giống atropin (gây khô miệng, giãn đồng tử, tăng nhịp tim).<br><strong>Lưu ý:</strong> Chống chỉ định tuyệt đối với thuốc ức chế MAO. Chất chuyển hóa norpethidin có thể gây co giật, đặc biệt ở người suy thận.`,
+                    simplified: `Pethidin giống như một 'nhân viên' giảm đau yếu hơn Morphin một chút và tác dụng cũng nhanh hết hơn. Nó ít gây táo bón hơn, nhưng lại có thể làm tim đập nhanh và đặc biệt nguy hiểm nếu dùng chung với một số thuốc chống trầm cảm.`
+                },
+                fentanyl: {
+                    title: 'Fentanyl', color: 'border-red-500', bgColor: 'bg-red-50/50',
+                    text: `<strong>Cơ chế:</strong> Chủ vận rất mạnh trên receptor μ.<br><strong>Đặc điểm:</strong> Hiệu lực mạnh hơn morphin ~100 lần. Khởi phát tác dụng nhanh, thời gian tác dụng ngắn. Chủ yếu dùng trong gây mê, phẫu thuật.<br><strong>Lưu ý:</strong> Nguy cơ suy hô hấp rất cao. Tiêm tĩnh mạch nhanh có thể gây "hội chứng lồng ngực gỗ" (co cứng cơ hô hấp).`,
+                    simplified: `Fentanyl là 'siêu nhân' trong các thuốc giảm đau, mạnh hơn Morphin cả trăm lần. Nó tác dụng cực nhanh và cũng hết nhanh, nên thường được các bác sĩ gây mê sử dụng trong phòng mổ. Vì quá mạnh nên nó cũng cực kỳ nguy hiểm, chỉ một liều rất nhỏ cũng có thể gây ngừng thở.`
+                },
+                methadon: {
+                    title: 'Methadon', color: 'border-green-500', bgColor: 'bg-green-50/50',
+                    text: `<strong>Cơ chế:</strong> Chủ vận mạnh trên receptor μ, đồng thời đối kháng receptor NMDA.<br><strong>Đặc điểm:</strong> Hiệu lực tương đương morphin. Thời gian bán thải rất dài (15-40 giờ), hấp thu tốt qua đường uống. Ít gây sảng khoái hơn morphin.<br><strong>Lưu ý:</strong> Là thuốc chính trong điều trị thay thế cai nghiện heroin. Cũng dùng để điều trị đau mạn tính. Nguy cơ kéo dài khoảng QT trên điện tâm đồ.`,
+                    simplified: `Methadon đặc biệt ở chỗ nó tác dụng rất lâu. Hãy nghĩ nó như một viên pin 'siêu bền'. Chính vì vậy, nó được dùng để giúp người nghiện heroin cai nghiện. Uống một liều mỗi ngày là đủ để họ không bị 'vật vã' và có thể trở lại cuộc sống bình thường.`
+                },
+                pentazocin: {
+                    title: 'Pentazocin', color: 'border-yellow-500', bgColor: 'bg-yellow-50/50',
+                    text: `<strong>Cơ chế:</strong> Chủ vận-đối kháng hỗn hợp (chủ vận trên κ, đối kháng trên μ).<br><strong>Đặc điểm:</strong> Giảm đau mức độ vừa. Ít nguy cơ suy hô hấp và gây nghiện hơn morphin. Có "tác dụng trần" với giảm đau và ức chế hô hấp.<br><strong>Lưu ý:</strong> Có thể gây tác dụng tâm thần (ảo giác, ác mộng) do kích thích receptor κ. Gây tăng huyết áp, tăng nhịp tim. Có thể khởi phát hội chứng cai ở người đang nghiện opioid chủ vận μ.`,
+                    simplified: `Pentazocin là một loại thuốc 'hai mặt'. Nó vừa giảm đau (giống Morphin) nhưng lại vừa chặn một số tác dụng khác của Morphin. Nó ít gây nghiện hơn nhưng lại có thể gây ra ác mộng hoặc cảm giác khó chịu. Nó không dành cho những người đang nghiện Morphin vì có thể làm họ bị 'sốc' thuốc.`
+                }
+            };
+            
+            const compButtons = document.querySelectorAll('.comp-button');
+            const compCardContainer = document.getElementById('comparison-card-container');
+
+            function updateComparisonCard(opioidKey) {
+                const data = comparisonData[opioidKey];
+                if (!data) return;
+
+                compCardContainer.innerHTML = `
+                    <div class="relative p-6 rounded-lg ${data.bgColor} border-t-4 ${data.color}">
+                        <h3 class="text-xl font-bold mb-4">${data.title}</h3>
+                        <div class="space-y-2 text-stone-700">${data.text.replace(/<br>/g, '</p><p>')}</div>
+                        <button class="simplify-btn mt-4 bg-white/70 backdrop-blur-sm text-sm px-3 py-1 rounded-full shadow-md hover:bg-blue-100 transition-colors">✨ Đơn giản hóa</button>
+                        <div class="simplified-explanation bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <p class="text-stone-700 leading-relaxed">${data.simplified}</p>
+                        </div>
+                    </div>
+                `;
+                
+                compCardContainer.querySelector('.simplify-btn').addEventListener('click', (e) => {
+                    const explanationDiv = e.target.nextElementSibling;
+                    explanationDiv.classList.toggle('show');
+                });
+
+                compButtons.forEach(btn => {
+                    btn.classList.remove('bg-blue-500', 'text-white');
+                    btn.classList.add('bg-slate-200', 'text-slate-700');
+                    if (btn.dataset.opioid === opioidKey) {
+                        btn.classList.add('bg-blue-500', 'text-white');
+                        btn.classList.remove('bg-slate-200', 'text-slate-700');
+                    }
+                });
+            }
+
+            compButtons.forEach(button => {
+                button.addEventListener('click', () => updateComparisonCard(button.dataset.opioid));
+            });
+            updateComparisonCard('morphin');
+
+            const ctx = document.getElementById('potencyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar', data: { labels: ['Pethidin', 'Morphin', 'Fentanyl'], datasets: [{ label: 'Hiệu lực giảm đau tương đối (Thang Logarit)', data: [0.1, 1, 100], backgroundColor: ['rgba(168, 85, 247, 0.6)', 'rgba(59, 130, 246, 0.6)', 'rgba(239, 68, 68, 0.6)'], borderColor: ['rgba(168, 85, 247, 1)', 'rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)'], borderWidth: 1 }] },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { type: 'logarithmic', title: { display: true, text: 'Hiệu lực (Morphin = 1)' } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(context) { let label = context.dataset.label || ''; if (label) { label += ': '; } if (context.parsed.x !== null) { label += `${context.parsed.x} lần so với Morphin`; } return label; } } } } }
+            });
+
+            // Static Quiz Logic
+            const quizData = [
+                { question: "Tam chứng kinh điển của ngộ độc cấp opioid là gì?", options: ["Tăng huyết áp, đồng tử giãn, co giật.", "Hôn mê, đồng tử co nhỏ, suy giảm hô hấp.", "Sốt cao, da đỏ, ảo giác.", "Hạ huyết áp, nhịp tim nhanh, tiêu chảy."], answer: 1, explanation: "Ngộ độc cấp opioid được đặc trưng bởi tam chứng: Hôn mê, đồng tử co nhỏ như đầu đanh ghim, và suy giảm hô hấp." },
+                { question: "Thuốc nào là chất đối kháng đặc hiệu, dùng để giải độc cấp morphin?", options: ["Atropin", "Flumazenil", "Naloxon", "N-acetylcystein"], answer: 2, explanation: "Naloxon là chất đối kháng cạnh tranh thuần túy tại các receptor opioid, giúp đảo ngược tác dụng của morphin, đặc biệt là ức chế hô hấp." },
+                { question: "Lý do chính phải thận trọng khi dùng morphin cho bệnh nhân suy thận nặng là gì?", options: ["Morphin gây độc trực tiếp cho thận.", "Nguy cơ tích lũy chất chuyển hóa Morphin-6-glucuronid (M6G) có hoạt tính mạnh.", "Suy thận làm giảm hấp thu morphin.", "Morphin làm tăng huyết áp ở người suy thận."], answer: 1, explanation: "Ở bệnh nhân suy thận, chất chuyển hóa M6G (có hoạt tính giảm đau mạnh) không được thải trừ, sẽ tích lũy và gây ngộ độc, suy hô hấp kéo dài." },
+                { question: "Việc phối hợp Pethidin với nhóm thuốc nào bị chống chỉ định tuyệt đối?", options: ["NSAID", "Thuốc ức chế MAO (MAOI)", "Thuốc chẹn beta", "Thuốc lợi tiểu"], answer: 1, explanation: "Tương tác giữa Pethidin và MAOI cực kỳ nguy hiểm, có thể gây hội chứng serotonin, sốt cao ác tính, co giật, hôn mê và tử vong." },
+                { question: "Đặc điểm nào của Fentanyl làm nó trở thành một opioid rất mạnh?", options: ["Thời gian tác dụng rất dài.", "Hiệu lực giảm đau mạnh hơn morphin khoảng 100 lần.", "Chỉ tác dụng trên receptor kappa.", "Không gây suy hô hấp."], answer: 1, explanation: "Fentanyl là một trong những opioid mạnh nhất, với hiệu lực giảm đau cao hơn morphin khoảng 100 lần, do đó chỉ cần liều rất nhỏ đã có tác dụng." }
+            ];
+            const quizContainer = document.getElementById('quiz-container');
+            const nextButton = document.getElementById('next-question-btn');
+            const quizProgress = document.getElementById('quiz-progress');
+            let currentQuestionIndex = 0; let score = 0;
+            function loadQuestion() { if (currentQuestionIndex >= quizData.length) { showResults(); return; } const currentQuestion = quizData[currentQuestionIndex]; let optionsHtml = ''; currentQuestion.options.forEach((option, index) => { optionsHtml += `<label class="block border border-stone-300 rounded-lg p-4 cursor-pointer quiz-option"><input type="radio" name="quiz" value="${index}" class="mr-3"><span>${option}</span></label>`; }); quizContainer.innerHTML = `<h3 class="text-lg font-semibold mb-4">${currentQuestionIndex + 1}. ${currentQuestion.question}</h3><div class="space-y-3">${optionsHtml}</div><div id="feedback" class="mt-4"></div>`; quizProgress.textContent = `Câu ${currentQuestionIndex + 1} / ${quizData.length}`; nextButton.disabled = true; const radioButtons = quizContainer.querySelectorAll('input[name="quiz"]'); radioButtons.forEach(radio => { radio.addEventListener('change', () => { checkAnswer(); }); }); }
+            function checkAnswer() { const selectedOption = quizContainer.querySelector('input[name="quiz"]:checked'); if (!selectedOption) return; const answer = parseInt(selectedOption.value); const currentQuestion = quizData[currentQuestionIndex]; const feedbackDiv = document.getElementById('feedback'); const labels = quizContainer.querySelectorAll('.quiz-option'); labels.forEach((label, index) => { label.querySelector('input').disabled = true; if (index === currentQuestion.answer) { label.classList.add('correct'); } }); if (answer === currentQuestion.answer) { score++; feedbackDiv.innerHTML = `<div class="p-4 rounded-lg bg-green-100 text-green-800"><strong class="font-bold">Chính xác!</strong> ${currentQuestion.explanation}</div>`; } else { const selectedLabel = selectedOption.parentElement; selectedLabel.classList.add('incorrect'); feedbackDiv.innerHTML = `<div class="p-4 rounded-lg bg-red-100 text-red-800"><strong class="font-bold">Không chính xác.</strong> ${currentQuestion.explanation}</div>`; } nextButton.disabled = false; }
+            function showResults() { quizContainer.innerHTML = `<h3 class="text-2xl font-bold text-center">Hoàn thành!</h3><p class="text-center text-lg mt-4">Bạn đã trả lời đúng ${score} / ${quizData.length} câu.</p>`; nextButton.textContent = 'Làm lại'; nextButton.disabled = false; nextButton.removeEventListener('click', nextQuestionHandler); nextButton.addEventListener('click', restartQuiz, { once: true }); }
+            function restartQuiz() { currentQuestionIndex = 0; score = 0; nextButton.textContent = 'Câu tiếp theo'; nextButton.removeEventListener('click', restartQuiz); nextButton.addEventListener('click', nextQuestionHandler); loadQuestion(); }
+            function nextQuestionHandler() { currentQuestionIndex++; loadQuestion(); }
+            nextButton.addEventListener('click', nextQuestionHandler);
+            loadQuestion();
+
+            // Gemini Static Quiz Logic
+            const geminiQuizData = {
+                correct_answer_index: 2,
+                explanation: "Các triệu chứng của bệnh nhân (lơ mơ, thở chậm) gợi ý mạnh mẽ đến ngộ độc Fentanyl do quá liều. Việc đầu tiên là phải loại bỏ nguồn thuốc (tháo miếng dán), sau đó xử trí cấp cứu suy hô hấp (nguyên nhân gây tử vong chính) và dùng thuốc giải độc đặc hiệu là Naloxon."
+            };
+            const geminiRadioButtons = document.querySelectorAll('input[name="gemini-quiz"]');
+            geminiRadioButtons.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    checkGeminiAnswer(geminiQuizData);
+                });
+            });
+
+            function checkGeminiAnswer(data) {
+                const selectedOption = document.querySelector('input[name="gemini-quiz"]:checked');
+                if (!selectedOption) return;
+
+                const answer = parseInt(selectedOption.value);
+                const feedbackDiv = document.getElementById('gemini-feedback');
+                const labels = document.querySelectorAll('.gemini-option');
+
+                labels.forEach((label, index) => {
+                    label.querySelector('input').disabled = true;
+                    if (index === data.correct_answer_index) {
+                        label.classList.add('correct');
+                    }
+                });
+
+                if (answer === data.correct_answer_index) {
+                    feedbackDiv.innerHTML = `<div class="p-4 rounded-lg bg-green-100 text-green-800"><strong class="font-bold">Chính xác!</strong> ${data.explanation}</div>`;
+                } else {
+                    const selectedLabel = selectedOption.parentElement;
+                    selectedLabel.classList.add('incorrect');
+                    feedbackDiv.innerHTML = `<div class="p-4 rounded-lg bg-red-100 text-red-800"><strong class="font-bold">Không chính xác.</strong> ${data.explanation}</div>`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
